@@ -19,6 +19,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches
 
 import slide_layouts as L
+from slide_notes import GLOSSARY, NOTES
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports" / "Slide_do_an_Dinh_Quoc_Bao.pptx"
@@ -147,17 +148,18 @@ def build() -> None:
     # 2. Nội dung trình bày
     sl = s[1]
     for title, desc, (nt, nd) in [
-        ("Giới thiệu bài toán", "Lý do, phát biểu bài toán, mục tiêu và phạm vi", ("Text 3", "Text 4")),
-        ("Cơ sở lý thuyết", "Kênh nhiễu, Transformer, ViT5 và công cụ", ("Text 7", "Text 8")),
-        ("Dữ liệu & phương pháp", "4 bộ dữ liệu, luồng xử lý, kiến trúc hệ thống", ("Text 11", "Text 12")),
-        ("Thực nghiệm & kết quả", "So sánh mô hình, chấm thủ công, demo", ("Text 15", "Text 16")),
+        ("Giới thiệu bài toán", "Lý do, mục tiêu và các thuật ngữ chính", ("Text 3", "Text 4")),
+        ("Dữ liệu & hệ thống", "4 bộ dữ liệu, kiến trúc, gợi ý khi gõ", ("Text 7", "Text 8")),
+        ("Kết quả & demo", "Huấn luyện 2 giai đoạn, kết quả, demo trực tiếp", ("Text 11", "Text 12")),
+        ("Quá trình & bài học", "Khó khăn, cách giải quyết, bài học rút ra", ("Text 15", "Text 16")),
         ("Kết luận", "Kết quả, hạn chế, hướng phát triển", ("Text 19", "Text 20"))]:
         text(sl, nt, title)
         text(sl, nd, desc)
 
     # 4. Lý do chọn đề tài
     sl = s[3]
-    text(sl, "Text 3", "Tin nhắn tiếng Việt thường gõ nhanh: bỏ dấu, viết tắt (ko, dc, mn), gõ Telex dở (nguowif), bấm nhầm phím.")
+    text(sl, "Text 3", "Nhắn nhanh trên điện thoại dễ bấm nhầm phím, gõ Telex/VNI sai nên ra sai ký tự; còn hay bỏ dấu, "
+                       "viết tắt (ko, dc). Bản thân em cũng thường gặp.")
     text(sl, "Text 6", "Bỏ dấu gây mơ hồ: “con yeu qua” = con yêu quá / còn yêu quá; viết tắt nhiều nghĩa; sửa nhầm làm đổi ý người viết.")
     text(sl, "Text 9", "Tin nhắn rõ ràng, đúng chính tả; chạy hoàn toàn trên máy cá nhân nên giữ riêng tư.")
     text(sl, "Text 13", "Tin nhắn có lỗi, ví dụ: “mai e nghi hoc nha c”")
@@ -258,7 +260,11 @@ def build() -> None:
     text(sl, "Text 11", "**Nhãn đúng:** tuần hoàn   **Dự đoán:** kiệt quệ")
     text(sl, "Text 12", "**Nguyên nhân:** sửa thành từ có thật, đổi nghĩa")
 
-    # 16. Section 05 giữ nguyên chữ của mẫu; 17. Kết luận: khối đậm bên trái, 2 khối xếp chồng bên phải
+    # 16. Slide mở chương 05 dùng lại làm trang phân cách phần Phụ lục; 17. Kết luận
+    sec5 = [sh for sh in s[15].shapes if sh.has_text_frame and "Slide Number" not in sh.name]
+    set_lines(sec5[0].text_frame, ["PL"])
+    set_lines(sec5[1].text_frame, ["Phụ lục"])
+    section_subtitle(s[15], "Slide dự phòng: chi tiết dùng khi thầy hỏi thêm")
     L.conclusion(s[16], icons)
 
     # 18. Tài liệu tham khảo (trích các tài liệu chính, đầy đủ trong báo cáo)
@@ -274,16 +280,34 @@ def build() -> None:
     shs = [sh for sh in s[18].shapes if sh.has_text_frame]
     set_lines(shs[1].text_frame, [f"Hỏi & Đáp  ·  {NAME}  ·  MSSV 34802403236"])
 
-    # Trang mới có hình, rồi sắp lại thứ tự: không trang nào liền nhau cùng một kiểu bố cục
-    typing = L.new_slide(prs, "Gợi ý cả câu ngay khi gõ", s[10])
-    L.typing(typing, icons)
-    highlights = L.new_slide(prs, "Kết quả nổi bật", s[10])
-    L.highlights(highlights, icons)
-    evaluation = L.new_slide(prs, "Phát hiện về cách đánh giá", s[10])
-    L.evaluation(evaluation, icons)
-    docmode = L.new_slide(prs, "Chế độ văn bản: dùng được khi soạn thảo", s[10])
-    L.document_mode(docmode, icons)
-    L.reorder(prs, s[:11] + [typing, s[11], highlights, s[12], s[13], evaluation, s[14], docmode] + s[15:])
+    # Trang mới, rồi sắp lại thứ tự: không trang nào liền nhau cùng một kiểu bố cục
+    def page(title, fill, *args):
+        sl = L.new_slide(prs, title, s[10])
+        fill(sl, *args)
+        return sl
+
+    typing = page("Gợi ý cả câu ngay khi gõ", L.typing, icons)
+    highlights = page("Kết quả nổi bật", L.highlights, icons)
+    evaluation = page("Phát hiện về cách đánh giá", L.evaluation, icons)
+    docmode = page("Chế độ văn bản: dùng được khi soạn thảo", L.document_mode, icons)
+    glossary = page("Thuật ngữ chính", L.glossary, GLOSSARY)
+    data_overview = page("Tổng quan 4 bộ dữ liệu", L.data_overview, icons)
+    data_extra = page("Chuẩn bị dữ liệu: chia tập, dữ liệu nhân tạo, kiểm thử", L.data_extra, icons)
+    stages = page("Huấn luyện 2 giai đoạn", L.stages, icons)
+    timeline = page("Tiến độ thực hiện", L.timeline, icons)
+    difficulties = page("Khó khăn và cách giải quyết", L.difficulties, icons)
+    lessons = page("Bài học rút ra", L.lessons, icons)
+    demo = page("Demo trực tiếp", L.demo_live, icons)
+    # Phần nói chính (~8–10 phút) và phần phụ lục dự phòng khi được hỏi; bỏ 4 slide mở chương để bài nói gọn
+    main = [s[0], s[1], s[3], s[4], glossary, data_overview, s[10], typing, stages, highlights, evaluation, demo,
+            difficulties, lessons, s[16], s[17], s[18]]
+    appendix = [s[15], s[6], s[8], data_extra, s[9], s[12], s[13], s[14], docmode, timeline]
+    order = main + appendix
+    L.reorder(prs, order, drop=[s[2], s[5], s[7], s[11]])
+    if len(order) != len(NOTES):
+        sys.exit(f"Có {len(order)} slide nhưng {len(NOTES)} đoạn lời thoại")
+    for sl, note in zip(order, NOTES):
+        L.notes(sl, note)
 
     lock = OUT.with_name("~$" + OUT.name)
     if lock.exists():

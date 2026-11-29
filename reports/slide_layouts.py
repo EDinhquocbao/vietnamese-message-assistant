@@ -247,6 +247,161 @@ def document_mode(slide, icons):
         row(slide, icons, 9.2, 1.75 + i * 1.55, 3.55, name, fill, title, desc, d=0.6, title_size=16, desc_size=13)
 
 
+# ============================================================== bảng, thuật ngữ, dữ liệu, quá trình
+def grid(slide, x, y, widths, header, rows, size=12, head_size=12, row_h=0.36, head_h=0.36):
+    """Bảng theo màu mẫu: hàng tiêu đề xanh ngọc chữ trắng, các hàng xen kẽ trắng / xám xanh nhạt."""
+    shape = slide.shapes.add_table(len(rows) + 1, len(header), Inches(x), Inches(y), Inches(sum(widths)),
+                                   Inches(0.4 * (len(rows) + 1)))
+    tbl = shape.table
+    tbl.first_row, tbl.horz_banding = True, False
+    for j, w in enumerate(widths):
+        tbl.columns[j].width = Inches(w)
+    for i, values in enumerate([header] + rows):
+        tbl.rows[i].height = Inches(head_h if i == 0 else row_h)
+        for j, val in enumerate(values):
+            cell = tbl.cell(i, j)
+            cell.fill.solid()
+            cell.fill.fore_color.theme_color = TEAL if i == 0 else (WHITE if i % 2 else LIGHT)
+            cell.margin_left = cell.margin_right = Inches(0.08)
+            cell.margin_top = cell.margin_bottom = Inches(0.04)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            tf = cell.text_frame
+            tf.word_wrap = True
+            for k, line in enumerate(str(val).split("\n")):
+                p = tf.paragraphs[0] if k == 0 else tf.add_paragraph()
+                for text, b in _segments(line):
+                    r = p.add_run()
+                    r.text = text
+                    r.font.size = Pt(head_size if i == 0 else size)
+                    r.font.bold = i == 0 or b
+                    r.font.color.theme_color = WHITE if i == 0 else INK
+    return shape
+
+
+def glossary(slide, items):
+    """Mỗi dòng: thuật ngữ trong ô nền nhạt bên trái, lời giải thích bên phải."""
+    for i, (term, desc) in enumerate(items):
+        y = 1.55 + i * 0.62
+        box(slide, 0.6, y, 3.3, 0.52, fill=LIGHT if i % 2 == 0 else WHITE, radius=0.12)
+        write(slide, 0.8, y, 3.0, 0.52, term, 15, TEAL, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+        write(slide, 4.15, y, 8.55, 0.52, desc, 14, INK, anchor=MSO_ANCHOR.MIDDLE, space=0)
+
+
+def data_overview(slide, icons):
+    grid(slide, 0.6, 1.55, [1.45, 3.0, 2.45, 2.3, 1.7, 1.23],
+         ["Bộ dữ liệu", "Vai trò trong dự án", "Nguồn, ai gán nhãn", "Số dòng dùng\n(train / val / test)", "Cột dùng",
+          "Độ dài TB"],
+         [["VSEC", "Sửa lỗi trên văn bản trang trọng (luận văn, giáo trình); đo sửa quá tay bằng câu chuẩn",
+           "Bài báo PRICAI 2021; người viết, lỗi thật", "9.341\n(7.473 / 934 / 934)", "text →\ncorrected_text", "30 từ"],
+          ["**ViLexNorm**", "**Tập test chính**: bình luận MXH giống tin nhắn (viết tắt, teencode, không dấu)",
+           "EACL 2024; người gán nhãn; CC BY-NC-SA", "10.458\n(8.370 / 1.047 / 1.041)", "original →\nnormalized", "12 từ"],
+          ["VEC", "Chỉ bổ sung dữ liệu train (bỏ dấu, Telex, teencode); test chỉ tham khảo",
+           "Hugging Face; nhãn do LLM sinh (có nhiễu); MIT", "61.591\n(49.454 / 6.079 / 6.058)", "input →\ntarget", "14 từ"],
+          ["ViSP", "Huấn luyện và đánh giá mô hình diễn đạt lại", "NAACL 2025; cụm câu đồng nghĩa, có duyệt tay",
+           "91.566 cặp, 46.922 cụm\n(66.058 / 12.857 / 12.651)", "original_text →\nparaphrase_text", "27 từ"]],
+         size=13, head_size=13, row_h=0.88, head_h=0.6)
+    box(slide, 0.6, 5.75, 12.13, 0.75, fill=DARK, radius=0.06)
+    write(slide, 0.9, 5.75, 11.6, 0.75,
+          "Mỗi dòng là một cặp **câu có lỗi → câu chuẩn** (ViSP: **câu gốc → câu diễn đạt lại**). Sau khi làm sạch, mọi bộ đều "
+          "đưa về cùng hai cột “source” và “target”, giữ nguyên chữ hoa và dấu.", 14, WHITE, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def data_extra(slide, icons):
+    left = [("database", TEAL, "Tập huấn luyện sửa lỗi", "Gộp VSEC + ViLexNorm + VEC: 65.297 cặp train, 8.060 cặp val; "
+                                                       "tập test giữ riêng từng bộ"),
+            ("gears", ORANGE, "Dữ liệu lỗi nhân tạo", "89.190 câu sinh từ 45.230 câu chuẩn của train (25% lỗi lẻ, 75% kiểu "
+                                                    "gõ nhanh) → tổng 154.487 cặp"),
+            ("chart", TEAL, "Bộ kiểm thử", "Stress test 400 câu × 8 kiểu lỗi (seed 2026); tập tích hợp 41 tin nhắn nhóm "
+                                         "A–D đã duyệt")]
+    right = [("scale", TEAL, "Chia tập chống rò rỉ", "Chia theo nhóm câu chuẩn, bỏ câu trùng giữa train/val/test; "
+                                                    "kiểm tra chéo: 0 câu test lọt vào train"),
+             ("warning", ORANGE, "ViSP: 1,18 triệu dòng = 47 nghìn cụm", "Mỗi cụm n câu đồng nghĩa liệt kê mọi cặp → chỉ "
+                                                                         "lấy 2 cặp mỗi cụm, câu còn lại làm tham chiếu"),
+             ("warning", RED, "VEC chứa 83% ViLexNorm", "8.650 / 10.463 câu trùng → bỏ 8.665 dòng VEC để test không rò rỉ")]
+    for c, items in enumerate([left, right]):
+        for i, (name, fill, title, desc) in enumerate(items):
+            row(slide, icons, 0.6 + c * 6.35, 1.7 + i * 1.6, 5.8, name, fill, title, desc, title_size=17, desc_size=14)
+
+
+def stages(slide, icons):
+    steps = [("v1", "Chỉ dữ liệu thật", "65.297 cặp · 3 epoch · 77 phút", GRAY),
+             ("Giai đoạn 1 (v2)", "Thật + 89.190 câu nhân tạo", "154.487 cặp · 2 epoch · 100 phút", TEAL),
+             ("Giai đoạn 2 (chọn)", "Học tiếp chỉ dữ liệu thật", "1 epoch · lr 1e-4 · 19 phút", ORANGE)]
+    for i, (name, what, how, fill) in enumerate(steps):
+        x = 0.6 + i * 4.2
+        box(slide, x, 1.6, 3.6, 1.55, fill=fill, radius=0.06)
+        write(slide, x + 0.25, 1.72, 3.1, 0.45, name, 19, WHITE, bold=True)
+        write(slide, x + 0.25, 2.2, 3.1, 0.4, what, 15, WHITE)
+        write(slide, x + 0.25, 2.62, 3.1, 0.4, how, 13, WHITE)
+        if i < 2:
+            arrow = box(slide, x + 3.68, 2.17, 0.44, 0.42, fill=GRAY, kind=MSO_SHAPE.RIGHT_ARROW)
+            arrow.rotation = 0
+    grid(slide, 0.6, 3.45, [3.0, 3.0, 3.1, 3.03],
+         ["Phiên bản", "WER tin nhắn thật", "Câu “gõ nhanh” đúng hết", "Sửa quá tay (tin nhắn)"],
+         [["v1", "3,72%", "6,5%", "10,9%"], ["Giai đoạn 1 (v2)", "5,00%  (tệ đi)", "26,8%  (tăng 4 lần)", "12,3%"],
+          ["**Giai đoạn 2 (chọn)**", "**3,74%**", "**26,5%**", "14,3%"]], size=15, head_size=14, row_h=0.4, head_h=0.42)
+    box(slide, 0.6, 5.2, 12.13, 1.2, fill=DARK, radius=0.06)
+    write(slide, 0.9, 5.2, 11.6, 1.2,
+          "**Vì sao cần 2 giai đoạn?** Giai đoạn 1 dạy mô hình sửa lỗi gõ nhanh nhưng làm nó “sửa hăng” trên tin nhắn thật "
+          "(“hường phấn” → “hưởng phấn”). Giai đoạn 2 cho học lại dữ liệu thật với tốc độ học nhỏ: giữ được khả năng sửa gõ "
+          "nhanh mà lỗi trên tin nhắn thật trở về như v1.", 14, WHITE, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def timeline(slide, icons):
+    phases = [("19/10", "Khảo sát", "Đọc tài liệu, kiểm tra giấy phép, chọn dữ liệu"),
+              ("19–23/10", "Dữ liệu", "Làm sạch, chia tập, chống rò rỉ, mốc so sánh"),
+              ("23–26/10", "Huấn luyện", "ViT5 sửa lỗi (v1, GĐ1, GĐ2) và diễn đạt lại"),
+              ("25–26/10", "Tích hợp", "Bộ lọc, xếp hạng, demo đầu tiên"),
+              ("26–27/10", "Đánh giá", "Stress test, RQ3, 20 lỗi, chấm tay 85 gợi ý"),
+              ("09/11", "Gợi ý khi gõ", "Từ điển + mô hình, giả lập người gõ"),
+              ("22–24/11", "Hoàn thiện", "Khung tin nhắn, chế độ văn bản, báo cáo")]
+    line = box(slide, 1.45, 3.05, 10.45, 0.06, fill=GRAY, kind=MSO_SHAPE.RECTANGLE)
+    line.line.fill.background()
+    step = 10.45 / (len(phases) - 1)
+    for i, (date, title, desc) in enumerate(phases):
+        cx = 1.45 + i * step
+        write(slide, cx - 0.85, 2.15, 1.7, 0.4, date, 14, TEAL if i % 2 == 0 else ORANGE, bold=True, align=PP_ALIGN.CENTER)
+        badge(slide, i + 1, cx - 0.25, 2.83, 0.5, TEAL if i % 2 == 0 else ORANGE)
+        write(slide, cx - 0.85, 3.5, 1.7, 0.4, title, 15, DARK, bold=True, align=PP_ALIGN.CENTER)
+        write(slide, cx - 0.85, 3.92, 1.7, 1.2, desc, 12, INK, align=PP_ALIGN.CENTER, space=0)
+    box(slide, 0.6, 5.35, 12.13, 1.0, fill=LIGHT, radius=0.06)
+    write(slide, 0.9, 5.35, 11.6, 1.0, "Khoảng **5 tuần**. Mỗi giai đoạn kết thúc bằng một lần gộp mã vào nhánh chính và ghi "
+                                      "kết quả vào tài liệu theo dõi; các thử nghiệm không đạt cũng được ghi lại.", 15, INK,
+          anchor=MSO_ANCHOR.MIDDLE)
+
+
+def difficulties(slide, icons):
+    grid(slide, 0.6, 1.55, [3.25, 4.0, 4.88], ["Khó khăn", "Nguyên nhân", "Cách giải quyết"], [
+        ["GPU chỉ có 6 GB", "ViT5-base 226 triệu tham số", "bf16, Adafactor, gradient checkpointing; batch 16 × tích lũy 2"],
+        ["Dữ liệu ban đầu không giống tin nhắn", "VSEC, ViSP là văn bản trang trọng", "Thêm ViLexNorm (bình luận MXH) và VEC"],
+        ["Tập test bị rò rỉ", "VEC chứa sẵn 83% câu ViLexNorm", "Bỏ 8.665 dòng trùng; kiểm tra chéo tự động"],
+        ["6,6% câu không tái tạo được", "Ký tự lạ ($, emoji, “=))”) thành <unk>", "Khôi phục ký tự từ câu gốc theo vị trí"],
+        ["Không sửa được lỗi gõ nhanh", "Dữ liệu thật ít câu không dấu, gõ nhầm", "Sinh 89.190 câu lỗi nhân tạo (giai đoạn 1)"],
+        ["Mô hình “sửa hăng” sau GĐ1", "Lỗi nhân tạo dạy nghi ngờ cả từ đúng", "Giai đoạn 2: học lại dữ liệu thật"],
+        ["Chỉ số tự động chấm sai", "Embedding, NLI không bắt được đổi ý", "Chấm thủ công 85 gợi ý"]],
+        size=15, head_size=16, row_h=0.6, head_h=0.55)
+
+
+def lessons(slide, icons):
+    items = [("Luôn so với mốc đơn giản", "Không sửa gì đã có WER 3,8% trên VSEC: con số chỉ có nghĩa khi so với mốc."),
+             ("Kiểm tra rò rỉ giữa các bộ dữ liệu", "Hai bộ khác tên vẫn có thể trùng nội dung (VEC chứa 83% ViLexNorm)."),
+             ("Một phía tốt chưa đủ", "Dữ liệu nhân tạo giúp lỗi gõ nhưng làm tệ tin nhắn thật; phải đo cả hai."),
+             ("Chỉ số tự động có thể sai", "Máy cho đạt 87%, người chỉ 34%: cần người chấm cho bài toán diễn đạt."),
+             ("Đặt điều kiện trước khi xem test", "Tránh chọn kết quả theo ý muốn; kết quả âm vẫn được báo cáo."),
+             ("Để người dùng quyết định", "Chỗ mơ hồ (viết tắt nhiều nghĩa) nên đưa lựa chọn thay vì đoán một đáp án.")]
+    for i, (title, desc) in enumerate(items):
+        c, r = i // 3, i % 3
+        x, y = 0.6 + c * 6.35, 1.7 + r * 1.55
+        badge(slide, i + 1, x, y, 0.55, TEAL if i % 2 == 0 else ORANGE)
+        write(slide, x + 0.8, y - 0.02, 5.0, 0.45, title, 18, DARK, bold=True)
+        write(slide, x + 0.8, y + 0.45, 5.0, 0.9, desc, 14, INK)
+
+
+def notes(slide, text: str) -> None:
+    """Lời thoại cho người trình bày (chỉ hiện ở chế độ Presenter)."""
+    slide.notes_slide.notes_text_frame.text = text
+
+
 # ============================================================== thêm và sắp xếp slide
 def new_slide(prs, title: str, number_from):
     layout = next(l for l in prs.slide_layouts if l.name == "CONTENT")
@@ -265,13 +420,40 @@ def new_slide(prs, title: str, number_from):
     return sl
 
 
-def reorder(prs, order: list) -> None:
+def reorder(prs, order: list, drop: list = ()) -> None:
+    """Sắp slide theo `order`; slide trong `drop` bị xóa hẳn (gỡ cả liên kết). Mọi slide phải nằm ở một trong hai danh sách."""
     ids = prs.slides._sldIdLst
     by_part = {prs.part.related_part(s.rId): s for s in ids}
-    wanted = [next(e for p, e in by_part.items() if p is sl.part) for sl in order]
-    if len(wanted) != len(ids):
+
+    def el(sl):
+        return next(e for p, e in by_part.items() if p is sl.part)
+
+    wanted, gone = [el(sl) for sl in order], [el(sl) for sl in drop]
+    if len(wanted) + len(gone) != len(ids):
         raise SystemExit("Thứ tự slide thiếu hoặc thừa")
     for e in list(ids):
         ids.remove(e)
+    for e in gone:
+        prs.part.drop_rel(e.rId)
     for e in wanted:
         ids.append(e)
+
+
+def demo_live(slide, icons):
+    """Kịch bản demo trực tiếp: các câu gõ thử và điều sẽ thấy (đã chạy thử thật)."""
+    steps = [("Gõ: con yeu qua nguowif hok", "“nguowif” tự đổi thành “người”; danh sách 3 câu: “con yêu quá người không”…"),
+             ("Gõ: chieuf nay ban co ranhx khong", "Gõ Telex sai dấu (“ranhx” → “rãnh”), gợi ý vẫn ra “chiều nay bạn có rảnh không”"),
+             ("Gửi: hom nay troi mua to qua nen e den tre", "Câu đã sửa đúng; diễn đạt lại: “Em đã đến trễ vì mưa to quá hôm nay.”"),
+             ("Gửi: toi nay di an lau ko m", "Phương án 2 là “lẩu”: chỗ mơ hồ thì người dùng chọn"),
+             ("Chế độ văn bản: gõ 2 dòng", "Mỗi dòng là một câu, gợi ý hiện ngay dưới dòng đang gõ")]
+    for i, (title, desc) in enumerate(steps):
+        y = 1.6 + i * 0.98
+        badge(slide, i + 1, 0.6, y, 0.5, ORANGE if i % 2 == 0 else TEAL)
+        write(slide, 1.35, y - 0.03, 7.0, 0.4, title, 17, DARK, bold=True)
+        write(slide, 1.35, y + 0.37, 7.0, 0.5, desc, 14, INK)
+    box(slide, 8.75, 1.6, 3.98, 4.75, fill=DARK, radius=0.04)
+    icon(slide, icons, "server", 9.1, 1.95, 0.7, TEAL)
+    write(slide, 9.1, 2.85, 3.4, 0.45, "Chuẩn bị trước", 18, WHITE, bold=True)
+    write(slide, 9.1, 3.35, 3.35, 2.9, ["Tắt Streamlit, mở server trước 1–2 phút (khởi động mất ~1 phút)",
+                                       "Mở http://localhost:8765",
+                                       "Gửi thử 1 câu để làm nóng (lần đầu ~8 giây, sau đó ~1 giây)"], 14, WHITE, space=10)
