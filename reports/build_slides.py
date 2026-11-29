@@ -19,6 +19,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches
 
 import slide_layouts as L
+from slide_notes import GLOSSARY_EVAL, GLOSSARY_MODEL, NOTES
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports" / "Slide_do_an_Dinh_Quoc_Bao.pptx"
@@ -151,7 +152,7 @@ def build() -> None:
         ("Cơ sở lý thuyết", "Kênh nhiễu, Transformer, ViT5 và công cụ", ("Text 7", "Text 8")),
         ("Dữ liệu & phương pháp", "4 bộ dữ liệu, luồng xử lý, kiến trúc hệ thống", ("Text 11", "Text 12")),
         ("Thực nghiệm & kết quả", "So sánh mô hình, chấm thủ công, demo", ("Text 15", "Text 16")),
-        ("Kết luận", "Kết quả, hạn chế, hướng phát triển", ("Text 19", "Text 20"))]:
+        ("Quá trình & kết luận", "Tiến độ, khó khăn, bài học, hướng phát triển", ("Text 19", "Text 20"))]:
         text(sl, nt, title)
         text(sl, nd, desc)
 
@@ -258,7 +259,10 @@ def build() -> None:
     text(sl, "Text 11", "**Nhãn đúng:** tuần hoàn   **Dự đoán:** kiệt quệ")
     text(sl, "Text 12", "**Nguyên nhân:** sửa thành từ có thật, đổi nghĩa")
 
-    # 16. Section 05 giữ nguyên chữ của mẫu; 17. Kết luận: khối đậm bên trái, 2 khối xếp chồng bên phải
+    # 16. Section 05; 17. Kết luận: khối đậm bên trái, 2 khối xếp chồng bên phải
+    sec5 = [sh for sh in s[15].shapes if sh.has_text_frame and "Slide Number" not in sh.name]
+    set_lines(sec5[1].text_frame, ["Quá trình và kết luận"])
+    section_subtitle(s[15], "Tiến độ, khó khăn, bài học, kết quả và hướng phát triển")
     L.conclusion(s[16], icons)
 
     # 18. Tài liệu tham khảo (trích các tài liệu chính, đầy đủ trong báo cáo)
@@ -274,16 +278,31 @@ def build() -> None:
     shs = [sh for sh in s[18].shapes if sh.has_text_frame]
     set_lines(shs[1].text_frame, [f"Hỏi & Đáp  ·  {NAME}  ·  MSSV 34802403236"])
 
-    # Trang mới có hình, rồi sắp lại thứ tự: không trang nào liền nhau cùng một kiểu bố cục
-    typing = L.new_slide(prs, "Gợi ý cả câu ngay khi gõ", s[10])
-    L.typing(typing, icons)
-    highlights = L.new_slide(prs, "Kết quả nổi bật", s[10])
-    L.highlights(highlights, icons)
-    evaluation = L.new_slide(prs, "Phát hiện về cách đánh giá", s[10])
-    L.evaluation(evaluation, icons)
-    docmode = L.new_slide(prs, "Chế độ văn bản: dùng được khi soạn thảo", s[10])
-    L.document_mode(docmode, icons)
-    L.reorder(prs, s[:11] + [typing, s[11], highlights, s[12], s[13], evaluation, s[14], docmode] + s[15:])
+    # Trang mới, rồi sắp lại thứ tự: không trang nào liền nhau cùng một kiểu bố cục
+    def page(title, fill, *args):
+        sl = L.new_slide(prs, title, s[10])
+        fill(sl, *args)
+        return sl
+
+    typing = page("Gợi ý cả câu ngay khi gõ", L.typing, icons)
+    highlights = page("Kết quả nổi bật", L.highlights, icons)
+    evaluation = page("Phát hiện về cách đánh giá", L.evaluation, icons)
+    docmode = page("Chế độ văn bản: dùng được khi soạn thảo", L.document_mode, icons)
+    gl1 = page("Thuật ngữ: mô hình và dữ liệu", L.glossary, GLOSSARY_MODEL)
+    gl2 = page("Thuật ngữ: đánh giá", L.glossary, GLOSSARY_EVAL)
+    data_overview = page("Tổng quan 4 bộ dữ liệu", L.data_overview, icons)
+    data_extra = page("Chuẩn bị dữ liệu: chia tập, dữ liệu nhân tạo, kiểm thử", L.data_extra, icons)
+    stages = page("Huấn luyện 2 giai đoạn", L.stages, icons)
+    timeline = page("Tiến độ thực hiện", L.timeline, icons)
+    difficulties = page("Khó khăn và cách giải quyết", L.difficulties, icons)
+    lessons = page("Bài học rút ra", L.lessons, icons)
+    order = (s[:7] + [gl1, gl2, s[7], s[8], data_overview, data_extra, s[9], s[10], typing, s[11], highlights, s[12],
+                      stages, s[13], evaluation, s[14], docmode, s[15], timeline, difficulties, lessons] + s[16:])
+    L.reorder(prs, order)
+    if len(order) != len(NOTES):
+        sys.exit(f"Có {len(order)} slide nhưng {len(NOTES)} đoạn lời thoại")
+    for sl, note in zip(order, NOTES):
+        L.notes(sl, note)
 
     lock = OUT.with_name("~$" + OUT.name)
     if lock.exists():
