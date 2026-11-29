@@ -420,13 +420,40 @@ def new_slide(prs, title: str, number_from):
     return sl
 
 
-def reorder(prs, order: list) -> None:
+def reorder(prs, order: list, drop: list = ()) -> None:
+    """Sắp slide theo `order`; slide trong `drop` bị xóa hẳn (gỡ cả liên kết). Mọi slide phải nằm ở một trong hai danh sách."""
     ids = prs.slides._sldIdLst
     by_part = {prs.part.related_part(s.rId): s for s in ids}
-    wanted = [next(e for p, e in by_part.items() if p is sl.part) for sl in order]
-    if len(wanted) != len(ids):
+
+    def el(sl):
+        return next(e for p, e in by_part.items() if p is sl.part)
+
+    wanted, gone = [el(sl) for sl in order], [el(sl) for sl in drop]
+    if len(wanted) + len(gone) != len(ids):
         raise SystemExit("Thứ tự slide thiếu hoặc thừa")
     for e in list(ids):
         ids.remove(e)
+    for e in gone:
+        prs.part.drop_rel(e.rId)
     for e in wanted:
         ids.append(e)
+
+
+def demo_live(slide, icons):
+    """Kịch bản demo trực tiếp: các câu gõ thử và điều sẽ thấy (đã chạy thử thật)."""
+    steps = [("Gõ: con yeu qua nguowif hok", "“nguowif” tự đổi thành “người”; danh sách 3 câu: “con yêu quá người không”…"),
+             ("Gõ: chieuf nay ban co ranhx khong", "Gõ Telex sai dấu (“ranhx” → “rãnh”), gợi ý vẫn ra “chiều nay bạn có rảnh không”"),
+             ("Gửi: hom nay troi mua to qua nen e den tre", "Câu đã sửa đúng; diễn đạt lại: “Em đã đến trễ vì mưa to quá hôm nay.”"),
+             ("Gửi: toi nay di an lau ko m", "Phương án 2 là “lẩu”: chỗ mơ hồ thì người dùng chọn"),
+             ("Chế độ văn bản: gõ 2 dòng", "Mỗi dòng là một câu, gợi ý hiện ngay dưới dòng đang gõ")]
+    for i, (title, desc) in enumerate(steps):
+        y = 1.6 + i * 0.98
+        badge(slide, i + 1, 0.6, y, 0.5, ORANGE if i % 2 == 0 else TEAL)
+        write(slide, 1.35, y - 0.03, 7.0, 0.4, title, 17, DARK, bold=True)
+        write(slide, 1.35, y + 0.37, 7.0, 0.5, desc, 14, INK)
+    box(slide, 8.75, 1.6, 3.98, 4.75, fill=DARK, radius=0.04)
+    icon(slide, icons, "server", 9.1, 1.95, 0.7, TEAL)
+    write(slide, 9.1, 2.85, 3.4, 0.45, "Chuẩn bị trước", 18, WHITE, bold=True)
+    write(slide, 9.1, 3.35, 3.35, 2.9, ["Tắt Streamlit, mở server trước 1–2 phút (khởi động mất ~1 phút)",
+                                       "Mở http://localhost:8765",
+                                       "Gửi thử 1 câu để làm nóng (lần đầu ~8 giây, sau đó ~1 giây)"], 14, WHITE, space=10)
