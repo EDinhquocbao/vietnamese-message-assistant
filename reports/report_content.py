@@ -203,8 +203,8 @@ def front_matter(rubric_xml: str) -> str:
         ("BLEU", "Bilingual Evaluation Understudy: chỉ số so khớp n-gram"), ("CER", "Character Error Rate: tỉ lệ lỗi ký tự"),
         ("CUDA", "Compute Unified Device Architecture: nền tảng tính toán trên GPU NVIDIA"),
         ("EM", "Exact Match: tỉ lệ câu khớp hoàn toàn với câu chuẩn"), ("F0.5", "Trung bình điều hòa có trọng số, ưu tiên độ chính xác"),
-        ("GĐ1, GĐ2", "Giai đoạn huấn luyện 1, giai đoạn huấn luyện 2"), ("GPU", "Graphics Processing Unit: bộ xử lý đồ họa"),
-        ("iBLEU", "BLEU có phạt việc chép lại câu gốc"), ("JSONL", "JSON Lines: mỗi dòng một bản ghi JSON"),
+        ("GPU", "Graphics Processing Unit: bộ xử lý đồ họa"),
+        ("iBLEU", "BLEU có phạt việc giữ nguyên câu gốc"), ("JSONL", "JSON Lines: mỗi dòng một bản ghi JSON"),
         ("LLM", "Large Language Model: mô hình ngôn ngữ lớn"), ("MMR", "Maximal Marginal Relevance: xếp hạng có tính đa dạng"),
         ("MXH", "Mạng xã hội"), ("N-best", "N phương án tốt nhất của beam search"),
         ("NLI", "Natural Language Inference: suy diễn ngôn ngữ tự nhiên"), ("NLP", "Natural Language Processing: xử lý ngôn ngữ tự nhiên"),
@@ -276,8 +276,8 @@ def chapter1():
     P("Mục đích của đồ án là xây dựng và đánh giá một hệ thống chạy trên máy cá nhân, gồm ba chức năng: sửa lỗi chính tả cho "
       "tin nhắn tiếng Việt, gợi ý câu đúng ngay khi gõ, và đề xuất cách diễn đạt khác giữ nguyên ý. Đồ án trả lời ba câu hỏi "
       "nghiên cứu:")
-    B(["**RQ1:** Mô hình Transformer tiếng Việt được tinh chỉnh cải thiện chất lượng sửa lỗi so với mốc đơn giản (chép nguyên "
-       "đầu vào) và so với mô hình có sẵn đến mức nào, trên cả văn bản trang trọng lẫn tin nhắn?",
+    B(["**RQ1:** Mô hình Transformer tiếng Việt được tinh chỉnh cải thiện chất lượng sửa lỗi so với mốc “không sửa” (trả lại "
+       "nguyên câu người dùng nhập) và so với mô hình có sẵn đến mức nào, trên cả văn bản trang trọng lẫn tin nhắn?",
        "**RQ2:** Mô hình diễn đạt lại có tạo được câu tự nhiên mà vẫn giữ ý câu gốc không, và các chỉ số tự động có đo đúng "
        "điều đó không?",
        "**RQ3:** Quy trình hai bước (sửa lỗi rồi mới diễn đạt lại) có tốt hơn việc diễn đạt lại thẳng câu còn lỗi không?"])
@@ -301,8 +301,8 @@ def chapter1():
        "Xây dựng ứng dụng demo (chế độ tin nhắn và chế độ văn bản), kiểm thử tự động và đánh giá thủ công."])
 
     H2("Phương pháp nghiên cứu")
-    P("Đồ án dùng phương pháp **thực nghiệm có đối chứng**. Mọi mô hình được so với mốc chép nguyên đầu vào và với mô hình có "
-      "sẵn. Tham số chỉ được chọn trên tập validation; tập test chỉ dùng một lần để báo cáo. Với những thay đổi có thể làm tốt "
+    P("Đồ án dùng phương pháp **thực nghiệm có đối chứng**. Mọi mô hình được so với mốc “không sửa” (giữ nguyên câu nhập, cho "
+      "biết đầu vào vốn sai bao nhiêu) và với mô hình có sẵn. Tham số chỉ được chọn trên tập validation; tập test chỉ dùng một lần để báo cáo. Với những thay đổi có thể làm tốt "
       "một phía nhưng tệ phía khác, **điều kiện giữ thay đổi được đặt trước khi chạy test** để tránh chọn kết quả theo ý muốn. "
       "Ngoài chỉ số tự động, đồ án dùng **stress test** sinh lỗi tự động theo từng kiểu, **giả lập người dùng gõ từng từ**, "
       "và **chấm thủ công** khi chỉ số tự động không đáng tin. Kết quả thử nghiệm không đạt (kết quả âm) cũng được ghi lại "
@@ -321,8 +321,8 @@ def chapter1():
     T("ke-hoach", "Kế hoạch và tiến độ thực hiện",
       ["Giai đoạn", "Thời gian", "Công việc chính", "Kết quả"],
       [["1. Khảo sát", "19/10/2026", "Đọc tài liệu, kiểm tra giấy phép và cấu trúc dữ liệu", "Phạm vi, danh sách dataset"],
-       ["2. Dữ liệu và mốc", "19–23/10", "Tải, làm sạch, chia tập, chống rò rỉ; mốc chép đầu vào", "Tập train/val/test"],
-       ["3. Huấn luyện", "23–26/10", "Tinh chỉnh ViT5 sửa lỗi (v1, v2, GĐ2) và diễn đạt lại; lỗi nhân tạo", "Mô hình, nhật ký"],
+       ["2. Dữ liệu và mốc", "19–23/10", "Tải, làm sạch, chia tập, chống rò rỉ; mốc “không sửa”", "Tập train/val/test"],
+       ["3. Huấn luyện", "23–26/10", "Tinh chỉnh ViT5 sửa lỗi (bản cơ sở, giai đoạn 1, giai đoạn 2) và diễn đạt lại; lỗi nhân tạo", "Mô hình, nhật ký"],
        ["4. Tích hợp và demo", "25–26/10", "Bộ lọc, xếp hạng, demo Streamlit, chọn 1 trong 3 phương án", "Hệ thống chạy được"],
        ["5. Đánh giá", "26–27/10", "Stress test, RQ3, 20 lỗi tiêu biểu, chấm thủ công", "Bảng kết quả"],
        ["6. Gợi ý khi gõ", "09/11", "Từ điển, kết hợp từ điển và mô hình, giả lập gõ", "Bản thử, kết quả so sánh"],
@@ -370,8 +370,9 @@ def chapter2():
     H3("Bài toán diễn đạt lại")
     P("Diễn đạt lại (paraphrasing) là sinh câu *c* khác cách nói của câu nguồn *x* nhưng mang cùng nghĩa. Hai yêu cầu này "
       "mâu thuẫn: câu càng giống câu gốc thì càng dễ giữ nghĩa nhưng càng vô ích. Vì vậy một câu diễn đạt tốt phải vừa giữ "
-      "nghĩa, vừa đủ khác, vừa tự nhiên. Việc đánh giá tự động rất khó: chỉ số so khớp từ như BLEU [@bleu] thưởng cho việc "
-      "chép lại câu gốc, nên cần thêm chỉ số phạt chép lại như iBLEU [@ibleu] và đánh giá thủ công.")
+      "nghĩa, vừa đủ khác, vừa tự nhiên. Việc đánh giá tự động rất khó: chỉ số so khớp từ như BLEU [@bleu] cho điểm cao cả khi "
+      "hệ thống chỉ trả lại nguyên câu gốc (vì câu gốc trùng nhiều từ với câu tham chiếu), nên cần thêm chỉ số phạt việc giữ "
+      "nguyên câu gốc như iBLEU [@ibleu] và đánh giá thủ công.")
 
     H2("Các phương pháp và mô hình liên quan")
     P("Mục này giới thiệu các phương pháp và mô hình được dùng trong hệ thống, đi từ cách tiếp cận cổ điển dựa trên từ "
@@ -380,7 +381,7 @@ def chapter2():
     H3("Mô hình kênh nhiễu và từ điển")
     P("Theo mô hình kênh nhiễu [@kernighan; @brill], với từ gõ *t*, từ đúng được chọn là ứng viên *c* trong tập ứng viên "
       "*C(t)* có tích xác suất kênh P(t|c) (khả năng gõ ra *t* khi muốn gõ *c*) và xác suất ngôn ngữ P(c) lớn nhất:")
-    E("kenh-nhieu", hat(mr("c")) + mr("=") + lim_low("argmax", mr("c∈C(t)")) + mr("P(t|c)·P(c)"))
+    E("kenh-nhieu", hat(mr("c")) + mr("=") + lim_low("argmax", mr("c∈C(t)"), mr("P(t|c)·P(c)")))
     P("Đồ án ước lượng xác suất ngôn ngữ bằng mô hình bigram có làm trơn nội suy, trong đó C(·) là số lần xuất hiện trong dữ "
       "liệu huấn luyện và N là tổng số từ:")
     E("bigram", sub(mr("P"), mt("bigram")) + paren(sub(mr("w"), mr("i")) + mr("|") + sub(mr("w"), mr("i−1")))
@@ -529,14 +530,14 @@ def chapter3():
     P("Tin nhắn được mô hình sửa lỗi sinh N-best (4 phương án), gộp các phương án chỉ khác chữ hoa hoặc dấu câu cuối, bỏ "
       "phương án dưới 2% và giữ tối đa 3. Câu đã sửa đầu tiên được đưa vào mô hình diễn đạt lại để sinh 8 ứng viên (4 beam "
       "search, 4 lấy mẫu nucleus). Ứng viên bị loại nếu: làm mất hoặc đổi số, mã, giờ, ngày, tên riêng hoặc thêm/bỏ phủ định; "
-      "cosine với câu đã sửa dưới 0,8; độ trùng từ trên 0,9 (gần như chép lại); hoặc không suy ra nhau theo NLI hai chiều:")
+      "cosine với câu đã sửa dưới 0,8; độ trùng từ trên 0,9 (gần như lặp lại câu gốc); hoặc không suy ra nhau theo NLI hai chiều:")
     E("nli", mt("min") + paren(mr("P(x⇒c), P(c⇒x)")) + mr("≥0,17"))
-    P("Ngưỡng 0,17 là phân vị 10% trên 1.000 cặp câu do người viết của ViSP val, nghĩa là 90% câu diễn đạt của người vượt "
+    P("Ngưỡng 0,17 là phân vị 10% trên 1.000 cặp câu đồng nghĩa do người viết trong ViSP val, nghĩa là 90% câu diễn đạt của người vượt "
       "qua được. Các ứng viên còn lại được chấm điểm ưu tiên giữ nghĩa nhưng khác cách nói, rồi chọn theo MMR với λ = 0,5:")
     E("diem-ung-vien", mt("score") + paren(mr("c")) + mr("=") + mt("cos") + paren(mr("c,x")) + mr("+0,3·")
       + paren(mr("1−") + mt("overlap") + paren(mr("c,x"))))
-    E("mmr", sup(mr("c"), mr("*")) + mr("=") + lim_low("argmax", mr("c∈R∖S"))
-      + paren(mt("score") + paren(mr("c")) + mr("−λ·") + lim_low("max", mr("s∈S")) + mt("overlap") + paren(mr("c,s")), "[", "]"))
+    E("mmr", sup(mr("c"), mr("*")) + mr("=") + lim_low("argmax", mr("c∈R∖S"),
+      paren(mt("score") + paren(mr("c")) + mr("−λ·") + lim_low("max", mr("s∈S"), mt("overlap") + paren(mr("c,s"))), "[", "]")))
     P("Nếu câu đã sửa vẫn còn từ lạ (không có trong từ điển lấy từ câu chuẩn của tập train), hệ thống không đưa câu diễn "
       "đạt, vì câu diễn đạt sinh từ câu còn lỗi gần như luôn vô nghĩa.")
     H3("Luồng gợi ý khi gõ")
@@ -633,12 +634,12 @@ def chapter4():
       "fp16), bộ tối ưu Adafactor [@adafactor] và gradient checkpointing [@checkpoint], batch 16 với tích lũy gradient 2 (batch "
       "hiệu dụng 32), độ dài câu tối đa 128 token; khi đó việc huấn luyện chiếm khoảng 5 GB VRAM, nên mỗi lúc GPU chỉ chạy một "
       "việc nặng. RAM trống chỉ khoảng 4–5 GB, nên 1,18 triệu dòng thô của ViSP được đọc dạng luồng thay vì nạp hết vào bộ nhớ. "
-      "Thời gian huấn luyện thực tế ở Bảng «T:tai-nguyen».")
+      "Thời gian huấn luyện thực tế ở Bảng «T:tai-nguyen» (ba bản mô hình sửa lỗi được giải thích ở mục 4.2.2).")
     T("tai-nguyen", "Thời gian huấn luyện và sử dụng tài nguyên",
       ["Mô hình", "Dữ liệu", "Epoch", "Thời gian", "Val loss"],
-      [["Sửa lỗi v1", "65.297 cặp thật", "3", "77 phút", "0,288"],
-       ["Sửa lỗi v2 (GĐ1)", "154.487 cặp (thật + nhân tạo)", "2", "100 phút", "0,256"],
-       ["Sửa lỗi v2 + GĐ2 (chọn)", "65.297 cặp thật, lr 1e-4", "1", "19 phút", "0,254"],
+      [["Sửa lỗi: bản cơ sở", "65.297 cặp thật", "3", "77 phút", "0,288"],
+       ["Sửa lỗi: bản giai đoạn 1", "154.487 cặp (thật + nhân tạo)", "2", "100 phút", "0,256"],
+       ["Sửa lỗi: bản giai đoạn 2 (được chọn)", "65.297 cặp thật, lr 1e-4", "1", "19 phút", "0,254"],
        ["Diễn đạt lại", "66.058 cặp ViSP", "2", "48 phút", "1,089"],
        ["Diễn đạt lại + 2 epoch (thử)", "66.058 cặp ViSP", "+2", "43,7 phút", "1,199"]],
       [2.6, 3, 0.8, 1.2, 1.1], ["left", "left", "center", "center", "center"])
@@ -659,11 +660,22 @@ def chapter4():
        "Kiểm tra chéo sau khi gộp: 0 câu test nào nằm trong train của bộ dữ liệu khác; hàm chia tập dừng chương trình nếu còn "
        "phát hiện trùng lặp."])
     H3("Huấn luyện mô hình sửa lỗi hai giai đoạn")
-    P("Bản v1 chỉ học dữ liệu thật. Thử demo cho thấy v1 gần như không sửa được lỗi gõ nhanh, nên bản v2 (giai đoạn 1) học "
-      "thêm 89.190 câu lỗi nhân tạo. v2 sửa lỗi gõ tốt hơn hẳn nhưng lại “sửa hăng” trên tin nhắn thật (sai 88 câu mà v1 "
-      "đúng, ví dụ *hường phấn* → *hưởng phấn*), vì lỗi nhân tạo dạng từ đúng → từ đúng khác dạy mô hình nghi ngờ cả từ "
-      "đúng. Giai đoạn 2 tinh chỉnh tiếp v2 thêm 1 epoch chỉ trên dữ liệu thật với learning rate nhỏ, kéo kết quả trên tin "
-      "nhắn thật về ngang v1 mà vẫn giữ gần hết khả năng sửa lỗi gõ. Ngoài ra, các ký tự ngoài bộ từ vựng của tokenizer ($, "
+    P("Đồ án huấn luyện và so sánh ba bản mô hình sửa lỗi. Tên gọi trong Bảng «T:ba-ban» được dùng thống nhất ở mọi bảng, "
+      "hình và đoạn văn của chương này. Lưu ý: giai đoạn 1 và giai đoạn 2 là **hai bước huấn luyện nối tiếp của cùng một mô "
+      "hình**; bản cơ sở là một mô hình riêng dùng để so sánh, không phải giai đoạn 1.")
+    T("ba-ban", "Ba bản mô hình sửa lỗi được so sánh",
+      ["Tên gọi", "Cách huấn luyện", "Dữ liệu", "Vai trò"],
+      [["Bản cơ sở", "Tinh chỉnh ViT5-base, 3 epoch", "65.297 cặp câu thật", "Đối chứng"],
+       ["Bản giai đoạn 1", "Tinh chỉnh ViT5-base, 2 epoch", "65.297 cặp thật + 89.190 câu lỗi nhân tạo", "Bước trung gian"],
+       ["**Bản giai đoạn 2 (được chọn)**", "Học tiếp bản giai đoạn 1 thêm 1 epoch, learning rate nhỏ (1e-4)",
+        "65.297 cặp câu thật", "Dùng trong hệ thống"]],
+      [2.4, 3, 2.8, 1.6])
+    P("Bản cơ sở chỉ học dữ liệu thật. Thử demo cho thấy bản này gần như không sửa được lỗi gõ nhanh, nên giai đoạn 1 cho "
+      "mô hình học thêm 89.190 câu lỗi nhân tạo. Bản giai đoạn 1 sửa lỗi gõ tốt hơn hẳn nhưng lại “sửa hăng” trên tin nhắn "
+      "thật (sai 88 câu mà bản cơ sở sửa đúng, ví dụ *hường phấn* → *hưởng phấn*), vì lỗi nhân tạo dạng từ đúng → từ đúng "
+      "khác dạy mô hình nghi ngờ cả từ đúng. Giai đoạn 2 cho bản giai đoạn 1 học tiếp 1 epoch chỉ trên dữ liệu thật với "
+      "learning rate nhỏ, kéo kết quả trên tin nhắn thật về ngang bản cơ sở mà vẫn giữ gần hết khả năng sửa lỗi gõ (số liệu "
+      "và lý do chọn ở mục 4.4.3). Ngoài ra, các ký tự ngoài bộ từ vựng của tokenizer ($, "
       "dấu ngoặc kép cong, emoji, “=))”) bị mã hóa thành `<unk>` khiến 6,6% câu chuẩn ViLexNorm test không thể tái tạo; "
       "chúng được khôi phục từ câu nguồn theo vị trí. Đường loss của các lần huấn luyện ở Hình «F:loss»: val loss của mô hình "
       "sửa lỗi giảm đều qua cả hai giai đoạn, còn khi huấn luyện thêm mô hình diễn đạt lại, val loss tăng ngay từ lần đo đầu "
@@ -721,7 +733,7 @@ def chapter4():
     P("Tỉ lệ sửa quá tay đo trên tập D gồm các câu chuẩn được đưa thẳng vào hệ thống f:")
     E("qua-tay", mt("OC") + mr("=") + frac(mr("1"), mr("|D|")) + nary("∑", mr("y∈D"), "", mr("1") + paren(mr("f(y)≠y"), "[", "]")))
     P("**Chỉ số diễn đạt lại.** BLEU [@bleu] tính trung bình nhân độ chính xác n-gram p_{n} (n = 1…4) nhân hệ số phạt câu ngắn "
-      "BP; iBLEU [@ibleu] trừ đi độ giống với câu nguồn *x* để phạt việc chép lại, với R là tập câu tham chiếu:")
+      "BP; iBLEU [@ibleu] trừ đi độ giống với câu nguồn *x* để phạt việc giữ nguyên câu gốc, với R là tập câu tham chiếu:")
     E("bleu", mt("BLEU") + mr("=") + mt("BP") + mr("·") + mt("exp") + paren(nary("∑", mr("n=1"), mr("4"), frac(mr("1"), mr("4"))
       + mt("log ") + sub(mr("p"), mr("n")))))
     E("ibleu", mt("iBLEU") + mr("=0,8·") + mt("BLEU") + paren(mr("c,R")) + mr("−0,2·") + mt("BLEU") + paren(mr("c,x")))
@@ -746,50 +758,92 @@ def chapter4():
       "người làm đồ án duyệt lại toàn bộ; không dùng để huấn luyện.")
 
     H3("Kết quả kiểm thử")
-    P("**Mốc chép nguyên đầu vào.** Bảng «T:moc» cho thấy chỉ cần không sửa gì, WER trên VSEC đã là 3,81%, nên WER chỉ có ý nghĩa "
-      "khi so với mốc này. Trên ViSP, chép nguyên câu gốc có BLEU (76,1) cao hơn cả câu diễn đạt do người viết (74,2): BLEU "
-      "không thể dùng một mình để đánh giá diễn đạt lại.")
-    T("moc", "Kết quả của mốc chép nguyên đầu vào",
-      ["Tập test", "CER", "WER", "Câu đúng hết"],
+    P("**Cách đọc các bảng.** Trong các bảng dưới đây, ký hiệu ↓ nghĩa là **càng thấp càng tốt** (WER, CER, sửa quá tay, "
+      "self-BLEU) và ↑ nghĩa là **càng cao càng tốt** (câu đúng hết, BLEU, iBLEU, tỉ lệ đạt). Ví dụ WER là tỉ lệ từ còn sai "
+      "sau khi sửa nên giảm là tốt, còn “câu đúng hết” là tỉ lệ câu được sửa khớp hoàn toàn với câu chuẩn nên tăng là tốt.")
+    P("**Mốc “không sửa”.** Đây là một hệ thống giả định trả lại nguyên câu người dùng nhập, không đổi chữ nào. Mốc này cho "
+      "biết đầu vào vốn sai bao nhiêu, và một mô hình chỉ có ích khi tốt hơn nó. Bảng «T:moc» cho thấy chỉ cần không sửa gì, "
+      "WER trên VSEC đã là 3,81% vì phần lớn từ trong câu vốn đúng, nên WER chỉ có ý nghĩa khi so với mốc này.")
+    T("moc", "Kết quả của mốc “không sửa” (giữ nguyên câu nhập)",
+      ["Tập test", "CER ↓", "WER ↓", "Câu đúng hết ↑"],
       [["VSEC (934 câu)", "1,12%", "3,81%", "0%"], ["ViLexNorm (1.041 câu)", "9,92%", "16,86%", "0%"],
        ["VEC (6.058 câu, tham khảo)", "14,13%", "40,45%", "17,45%"]],
       [3.5, 1.5, 1.5, 1.8], ["left", "center", "center", "center"])
-    P("**So sánh các mô hình sửa lỗi (RQ1).** Bảng «T:mo-hinh» trình bày kết quả trên ba tập test, mỗi ô gồm WER / tỉ lệ câu đúng hết / "
-      "tỉ lệ sửa quá tay. Mô hình được chọn giảm WER trên ViLexNorm từ 16,9% xuống 3,74% (bớt khoảng 4/5 số từ sai) và trên "
+    P("**So sánh các mô hình sửa lỗi (RQ1).** Bảng «T:mo-hinh» trình bày kết quả trên các tập test; ViLexNorm là tập chính vì "
+      "giống tin nhắn nhất, VEC chỉ để tham khảo vì nhãn do máy sinh. Bản giai đoạn 2 (được chọn) giảm WER trên ViLexNorm từ 16,9% xuống 3,74% (bớt khoảng 4/5 số từ sai) và trên "
       "VSEC từ 3,81% xuống 1,16%. Mô hình có sẵn dựa trên BARTpho, học trên văn bản tin tức, không chuyển được sang miền tin "
-      "nhắn: tự thêm dấu câu và viết hoa vào 94% câu đúng của ViLexNorm. F0.5 trên phép sửa của mô hình được chọn là 0,83 trên "
-      "cả ViLexNorm và VSEC.")
-    T("mo-hinh", "So sánh các mô hình sửa lỗi trên tập test (WER / câu đúng hết / sửa quá tay)",
-      ["Hệ thống", "ViLexNorm (1.041)", "VSEC (934)", "VEC (6.058, tham khảo)"],
-      [["Chép nguyên đầu vào", "16,9% / 0% / 0%", "3,81% / 0% / 0%", "40,5% / 17,5% / 0%"],
-       ["v1 (dữ liệu thật)", "3,72% / 69,8% / 10,9%", "1,24% / 67,7% / 4,4%", "8,84% / 51,4% / 7,3%"],
-       ["v2 (thêm lỗi nhân tạo)", "5,00% / 66,5% / 12,3%", "1,22% / 68,8% / 4,7%", "8,19% / 51,3% / 9,6%"],
-       ["**v2 + GĐ2 (được chọn)**", "**3,74% / 68,4% / 14,3%**", "**1,16% / 70,1% / 4,1%**", "**7,69% / 52,6% / 9,1%**"],
-       ["Mô hình có sẵn (BARTpho)", "31,0% / 0,3% / 93,9%", "3,87% / 13,2% / 19,6%", "40,9% / 5,4% / 53,7%"]],
-      [2.6, 2.3, 2.2, 2.3], ["left", "center", "center", "center"])
-    P("**Stress test theo kiểu lỗi.** Hình «F:stress» và Bảng «T:stress» cho thấy dữ liệu lỗi nhân tạo giúp rõ rệt với lỗi gõ: tỉ lệ câu "
-      "“gõ nhanh” sửa đúng hết tăng từ 6,5% (v1) lên 26,5%. Khi cho người dùng chọn trong 3 phương án, tỉ lệ có câu đúng tăng "
-      "thêm 5–14 điểm tùy kiểu lỗi (khoảng 8 điểm trên tập test thật).")
-    F("stress", "reports/figures/03_stress_top1_top3.png", "Tỉ lệ câu sửa đúng hoàn toàn theo kiểu lỗi (top-1 và top-3)", 15.5)
-    T("stress", "Stress test: câu đúng ở phương án đầu / có trong 3 phương án",
-      ["Kiểu lỗi", "WER đầu vào", "v1", "v2 + GĐ2 (được chọn)"],
-      [["Câu đã đúng (sửa quá tay)", "0%", "90,0% / 93,0%", "87,0% / 92,5%"],
-       ["Không dấu cả câu", "74,3%", "23,8% / 36,8%", "45,8% / 59,5%"],
-       ["Đảo chữ", "13,2%", "34,8% / 43,0%", "68,2% / 78,8%"],
-       ["Bấm hụt/thiếu chữ", "12,8%", "22,2% / 27,5%", "42,0% / 50,7%"],
-       ["Phím bên cạnh", "12,6%", "30,0% / 40,0%", "58,2% / 68,2%"],
-       ["Phím đúp", "13,1%", "68,8% / 75,2%", "80,2% / 89,8%"],
-       ["Sai dấu thanh/dấu chữ", "12,4%", "24,8% / 33,0%", "58,2% / 69,8%"],
-       ["Gõ nhanh: không dấu + 1–2 lỗi gõ", "76,4%", "6,5% / 10,2%", "26,5% / 36,8%"]],
-      [3.2, 1.4, 2, 2.2], ["left", "center", "center", "center"])
-    P("**Diễn đạt lại (RQ2).** Trên 2.000 câu ViSP test (Bảng «T:dien-dat»), mô hình có BLEU gần bằng việc chép câu gốc nhưng "
-      "self-BLEU 74,2 cho thấy câu sinh ra vẫn khá giống câu gốc; iBLEU 45,9 nằm giữa chép câu gốc (40,8) và câu do người viết "
-      "(49,5).")
+      "nhắn: tự thêm dấu câu và viết hoa vào 94% câu đúng của ViLexNorm. F0.5 trên phép sửa của bản được chọn là 0,83 trên "
+      "cả ViLexNorm và VSEC. Ba bản ViT5 chênh nhau ít trên tập test thật; lý do chọn bản giai đoạn 2 được phân tích ngay sau "
+      "phần stress test.")
+    T("mo-hinh", "So sánh các mô hình sửa lỗi trên tập test (tin nhắn = ViLexNorm, tập test chính; VEC chỉ tham khảo)",
+      ["Hệ thống", "Tin nhắn\nWER ↓", "Tin nhắn\ncâu đúng hết ↑", "Tin nhắn\nsửa quá tay ↓", "VSEC\nWER ↓",
+       "VSEC\ncâu đúng hết ↑", "VEC\nWER ↓"],
+      [["Mốc “không sửa”", "16,9%", "0%", "0%", "3,81%", "0%", "40,5%"],
+       ["Bản cơ sở", "3,72%", "69,8%", "10,9%", "1,24%", "67,7%", "8,84%"],
+       ["Bản giai đoạn 1", "5,00%", "66,5%", "12,3%", "1,22%", "68,8%", "8,19%"],
+       ["**Bản giai đoạn 2 (được chọn)**", "3,74%", "68,4%", "14,3%", "1,16%", "70,1%", "7,69%"],
+       ["Mô hình có sẵn (BARTpho)", "31,0%", "0,3%", "93,9%", "3,87%", "13,2%", "40,9%"]],
+      [2.5, 1.35, 1.4, 1.4, 1.1, 1.3, 1.4], ["left", "center", "center", "center", "center", "center", "center"])
+    P("**Stress test theo kiểu lỗi.** 400 câu chuẩn của ViLexNorm test được gây lỗi tự động theo từng kiểu, rồi đo tỉ lệ câu "
+      "được sửa lại **đúng hoàn toàn** (càng cao càng tốt). Câu nhập có khoảng 12–13% từ sai với các lỗi gõ đơn lẻ và 74–76% "
+      "với câu không dấu hoặc gõ nhanh. Riêng dòng “câu vốn đã đúng” đưa câu không có lỗi vào để xem hệ thống có giữ nguyên "
+      "không. Hình «F:stress» và Bảng «T:stress» cho thấy dữ liệu lỗi nhân tạo giúp rõ rệt với lỗi gõ: tỉ lệ câu “gõ nhanh” "
+      "sửa đúng hết tăng từ 6,5% (bản cơ sở) lên 26,8% (bản giai đoạn 1) và vẫn giữ 26,5% sau giai đoạn 2. Khi cho người dùng "
+      "chọn trong 3 phương án, tỉ lệ có câu đúng tăng thêm 5–14 điểm tùy kiểu lỗi (cột cuối).")
+    F("stress", "reports/figures/03_stress_top1_top3.png",
+      "Tỉ lệ câu sửa đúng hoàn toàn theo kiểu lỗi của ba bản mô hình (càng cao càng tốt)", 15.5)
+    T("stress", "Stress test: tỉ lệ câu được sửa đúng hoàn toàn theo kiểu lỗi (↑ càng cao càng tốt)",
+      ["Kiểu lỗi", "Bản cơ sở", "Bản giai đoạn 1", "Bản giai đoạn 2 (được chọn)", "Bản giai đoạn 2: có trong 3 phương án"],
+      [["Câu vốn đã đúng (giữ nguyên)", "90,0%", "88,8%", "87,0%", "92,5%"],
+       ["Không dấu cả câu", "23,8%", "46,5%", "45,8%", "59,5%"],
+       ["Đảo chữ", "34,8%", "71,0%", "68,2%", "78,8%"],
+       ["Bấm hụt/thiếu chữ", "22,2%", "45,2%", "42,0%", "50,7%"],
+       ["Phím bên cạnh", "30,0%", "62,0%", "58,2%", "68,2%"],
+       ["Phím đúp", "68,8%", "82,2%", "80,2%", "89,8%"],
+       ["Sai dấu thanh/dấu chữ", "24,8%", "63,7%", "58,2%", "69,8%"],
+       ["Gõ nhanh: không dấu + 1–2 lỗi gõ", "6,5%", "26,8%", "26,5%", "36,8%"]],
+      [3.1, 1.4, 1.5, 1.8, 1.9], ["left", "center", "center", "center", "center"])
+    P("**Vì sao chọn bản giai đoạn 2.** Không bản nào tốt nhất ở mọi chỉ số, nên việc chọn dựa trên cân bằng giữa tin nhắn "
+      "thật (mục đích chính của hệ thống) và lỗi gõ (lý do làm đồ án). Bảng «T:chon-ban» gom các số liệu quyết định, ô in đậm "
+      "là bản tốt nhất ở từng dòng.")
+    T("chon-ban", "Các số liệu dùng để chọn bản mô hình sửa lỗi",
+      ["Tiêu chí", "Bản cơ sở", "Bản giai đoạn 1", "Bản giai đoạn 2 (được chọn)"],
+      [["Tin nhắn thật (ViLexNorm): WER ↓", "**3,72%**", "5,00%", "3,74%"],
+       ["Tin nhắn thật: câu đúng hết ↑", "**69,8%**", "66,5%", "68,4%"],
+       ["Tin nhắn thật: có câu đúng trong 3 phương án ↑", "**76,6%**", "–", "76,5%"],
+       ["Tin nhắn thật: sửa quá tay ↓", "**10,9%**", "12,3%", "14,3%"],
+       ["Văn bản trang trọng (VSEC): WER ↓", "1,24%", "1,22%", "**1,16%**"],
+       ["Câu không dấu: câu đúng hết ↑", "23,8%", "**46,5%**", "45,8%"],
+       ["Câu gõ nhanh: câu đúng hết ↑", "6,5%", "**26,8%**", "26,5%"]],
+      [4, 1.5, 1.6, 2.2], ["left", "center", "center", "center"])
+    B(["**Bản cơ sở** tốt trên tin nhắn thật nhưng gần như không sửa được câu gõ nhanh (6,5%), tức không giải quyết được "
+       "vấn đề đặt ra ở Chương 1.",
+       "**Bản giai đoạn 1** sửa câu gõ nhanh tốt gấp 4 lần nhưng tệ đi trên tin nhắn thật: WER tăng từ 3,72% lên 5,00%. "
+       "Kiểm tra bootstrap ghép cặp (lấy mẫu lại 1.041 câu 2.000 lần) cho khoảng tin cậy 95% của mức tăng là [+0,17; +3,37] "
+       "điểm, nghĩa là tệ đi thật chứ không phải do ngẫu nhiên.",
+       "**Bản giai đoạn 2** đưa WER về 3,74%: chênh bản cơ sở +0,02 điểm với khoảng tin cậy 95% [−0,26; +0,30] có chứa 0, "
+       "tức **không phân biệt được** với bản cơ sở trên tin nhắn thật. Đồng thời bản này giữ gần nguyên khả năng sửa lỗi gõ "
+       "của giai đoạn 1 (26,5% so với 26,8%) và có WER thấp nhất trên VSEC và VEC.",
+       "**Cái giá phải trả:** sửa quá tay trên tin nhắn thật tăng từ 10,9% lên 14,3% (khoảng 35 trong 1.041 câu vốn đúng bị "
+       "đổi), chủ yếu là chuẩn hóa khoảng trắng, biến thể chính tả và xóa từ lặp. Hệ thống giảm tác hại bằng cách không tự "
+       "thay câu mà luôn đưa tối đa 3 phương án để người dùng chọn; khi cho chọn, 92,5% câu vốn đúng vẫn có phương án giữ "
+       "nguyên (Bảng «T:stress»)."])
+    P("Như vậy bản giai đoạn 2 không tốt hơn ở mọi mặt, mà là **bản duy nhất vừa không tệ hơn đáng kể trên tin nhắn thật, "
+      "vừa sửa được lỗi gõ nhanh**. Các con số tăng ở cột bản giai đoạn 2 của Bảng «T:stress» là tỉ lệ câu sửa đúng, không "
+      "phải tỉ lệ lỗi, nên tăng là tốt.")
+    P("**Diễn đạt lại (RQ2).** Bảng «T:dien-dat» so mô hình diễn đạt lại với hai mốc trên 2.000 câu ViSP test: (1) **giữ "
+      "nguyên câu gốc**, tức không diễn đạt gì mà trả lại nguyên câu nhập; (2) **câu diễn đạt mẫu** do người viết, có sẵn "
+      "trong ViSP, cho biết một câu diễn đạt tốt đạt bao nhiêu điểm. Hai mốc này cho thấy BLEU không đáng tin khi dùng một "
+      "mình: giữ nguyên câu gốc có BLEU 76,0, cao hơn cả câu mẫu do người viết (73,9), vì câu gốc trùng nhiều từ với các câu "
+      "tham chiếu. Vì vậy đồ án xem thêm self-BLEU (độ giống câu gốc) và iBLEU (BLEU có phạt việc giống câu gốc). Mô hình có "
+      "self-BLEU 74,2 nên câu sinh ra vẫn khá giống câu gốc; iBLEU 45,9 nằm giữa mốc giữ nguyên câu gốc (40,8) và câu mẫu do "
+      "người viết (49,5).")
     T("dien-dat", "Kết quả diễn đạt lại trên 2.000 câu ViSP test",
-      ["Hệ thống", "BLEU tham chiếu", "self-BLEU", "iBLEU", "Giống nghĩa"],
-      [["Chép câu gốc", "76,0", "100", "40,8", "1,00"], ["ViT5-base tinh chỉnh", "75,9", "74,2", "45,9", "0,97"],
-       ["Câu do người viết", "73,9", "47,9", "49,5", "0,92"]],
-      [2.6, 1.6, 1.4, 1.2, 1.4], ["left", "center", "center", "center", "center"])
+      ["Hệ thống", "BLEU ↑", "self-BLEU ↓", "iBLEU ↑", "Giống nghĩa với câu gốc ↑"],
+      [["Mốc: giữ nguyên câu gốc", "76,0", "100", "40,8", "1,00"],
+       ["**Mô hình diễn đạt lại (ViT5)**", "75,9", "74,2", "45,9", "0,97"],
+       ["Mốc: câu diễn đạt mẫu do người viết (ViSP)", "73,9", "47,9", "49,5", "0,92"]],
+      [3.4, 1.2, 1.4, 1.2, 1.8], ["left", "center", "center", "center", "center"])
     P("Để biết câu diễn đạt có thật sự dùng được trên tin nhắn, người làm đồ án chấm thủ công 85 gợi ý của 40 tin nhắn thật "
       "từ ViLexNorm test (1 = đúng ý, tự nhiên, không thêm/bỏ ý). Kết quả ở Bảng «T:cham-tay» cho thấy **chỉ số tự động đánh giá "
       "quá cao khoảng 2,5 lần**: tự động cho đạt 87,1% còn người chỉ chấp nhận 34,1%; tương quan Spearman với điểm của người "
@@ -805,7 +859,7 @@ def chapter4():
     P("**Sửa lỗi trước hay diễn đạt thẳng (RQ3).** Dùng 150 câu của stress test, so ba cách: diễn đạt thẳng câu lỗi, sửa lỗi "
       "rồi diễn đạt (cách hệ thống dùng) và diễn đạt câu chuẩn (cận trên). Kết quả ở Bảng «T:rq3» (gợi ý đầu đạt / có ít nhất 1 "
       "gợi ý đạt, chấm tự động nên chỉ dùng để so sánh tương đối).")
-    T("rq3", "So sánh diễn đạt thẳng câu lỗi và sửa lỗi trước",
+    T("rq3", "So sánh diễn đạt thẳng câu lỗi và sửa lỗi trước (↑ càng cao càng tốt)",
       ["Kiểu lỗi", "Diễn đạt thẳng", "Sửa lỗi rồi diễn đạt", "Câu chuẩn (cận trên)"],
       [["Câu đã đúng", "78,0% / 78,0%", "75,3% / 75,3%", "80,0% / 80,0%"],
        ["Không dấu cả câu", "1,3% / 2,0%", "53,3% / 56,0%", "80,0% / 80,0%"],
@@ -816,9 +870,10 @@ def chapter4():
     P("**Kết hợp từ điển và mô hình.** Bảng «T:ket-hop» so sánh bốn cách A–D (mục 4.2.3). Điều kiện giữ C hoặc D được đặt trước "
       "khi chạy test: WER ViLexNorm không tệ hơn A, sửa quá tay ViLexNorm thấp hơn A, tỉ lệ câu “gõ nhanh” giảm không quá 1 "
       "điểm. C trượt hai điều kiện; D tốt hơn rõ trên tin nhắn thật (WER 3,25%, câu đúng 72,3%) nhưng giảm 5,6 điểm ở câu gõ "
-      "nhanh và tệ hơn trên VSEC, nên **chức năng sửa cả câu giữ mô hình A**.")
-    T("ket-hop", "So sánh các cách kết hợp từ điển và mô hình (WER / câu đúng hết / sửa quá tay)",
-      ["Tập", "A. Mô hình", "B. Từ điển", "C. Lá chắn", "D. Chọn lại"],
+      "nhanh và tệ hơn trên VSEC, nên **chức năng sửa cả câu giữ cách A** (chỉ dùng bản giai đoạn 2). Cột A được chạy lại qua "
+      "cùng khung đánh giá với B–D nên câu gõ nhanh là 26,8%, chênh 1 câu trên 400 so với Bảng «T:stress».")
+    T("ket-hop", "So sánh các cách kết hợp từ điển và mô hình (WER ↓ / câu đúng hết ↑ / sửa quá tay ↓)",
+      ["Tập", "A. Chỉ mô hình", "B. Từ điển", "C. Lá chắn", "D. Chọn lại"],
       [["ViLexNorm test", "3,74% / 68,4% / 14,3%", "5,59% / 58,0% / 29,1%", "3,76% / 69,6% / 10,6%", "3,25% / 72,3% / 11,1%"],
        ["VSEC test", "1,16% / 70,1% / 4,1%", "2,14% / 53,9% / 19,5%", "1,25% / 68,0% / 3,2%", "1,40% / 62,7% / 2,1%"],
        ["Stress không dấu (câu đúng)", "45,8%", "28,5%", "46,5%", "43,5%"],
@@ -834,8 +889,8 @@ def chapter4():
     P("**Gợi ý khi gõ.** Giả lập phát lại từng từ của 300 câu ViLexNorm test (4–25 từ), với tầng từ điển và tầng ViT5. “Chọn "
       "đúng” giả định người dùng luôn nhận ra đáp án nên là cận trên.")
     T("gia-lap", "Giả lập gợi ý khi gõ trên 300 câu",
-      ["Đầu vào", "Chưa sửa: WER", "Nhận gợi ý đầu: WER / câu đúng", "Chọn đúng: WER / câu đúng", "Từ sai: top-1 / top-3",
-       "Chạm mỗi câu"],
+      ["Đầu vào", "Chưa sửa: WER ↓", "Nhận gợi ý đầu: WER ↓ / câu đúng ↑", "Chọn đúng: WER ↓ / câu đúng ↑",
+       "Từ sai có đáp án ở gợi ý đầu / trong 3 gợi ý ↑", "Số lần chạm mỗi câu ↓"],
       [["ViLexNorm test", "18,4%", "3,5% / 73,3%", "2,4% / 88,0%", "90,1% / 96,6%", "1,7"],
        ["Bỏ hết dấu", "74,9%", "14,0% / 31,7%", "3,6% / 71,0%", "84,0% / 95,1%", "8,2"],
        ["Gõ nhanh", "77,2%", "20,4% / 13,3%", "9,6% / 35,0%", "76,1% / 87,7%", "7,7"]],
@@ -851,7 +906,7 @@ def chapter4():
       [["Transformers 5 lỗi khi chuyển tokenizer T5", "Thay đổi trong phiên bản mới", "Nạp trực tiếp tệp tokenizer.json"],
        ["6,6% câu chuẩn không tái tạo được", "Ký tự ngoài từ vựng thành <unk>", "Khôi phục ký tự từ câu nguồn theo vị trí"],
        ["Rò rỉ test qua VEC", "VEC chứa 83% ViLexNorm", "Bỏ 8.665 dòng trùng; kiểm tra chéo tự động"],
-       ["Mô hình v2 sửa quá hăng", "Lỗi nhân tạo từ đúng → từ đúng khác", "Huấn luyện giai đoạn 2 chỉ trên dữ liệu thật"],
+       ["Bản giai đoạn 1 sửa quá hăng", "Lỗi nhân tạo từ đúng → từ đúng khác", "Huấn luyện giai đoạn 2 chỉ trên dữ liệu thật"],
        ["Bảng từ điển thiếu phép sửa liền nhau (*ko di* → *không đi*)", "Chỉ ghép phép thay 1 từ", "Ghép từng cặp khi số từ bằng nhau"],
        ["Gõ nhanh làm mất gợi ý của từ đã khóa", "Từ khóa không còn được gạch chân", "Khóa chỉ dừng xếp lại, vẫn cho chọn"],
        ["Hết bộ nhớ GPU khi chấm nhiều câu", "Lô chấm quá lớn", "Giảm kích thước lô, GPU chạy một việc một lúc"]],
@@ -867,13 +922,13 @@ def chapter4():
       [["Mô hình sửa lỗi có kết quả trên test", "3 tập test + stress test 8 kiểu lỗi, top-1/top-3", "Đạt"],
        ["Mô hình diễn đạt lại từ ViSP", "Có, kèm bộ lọc giữ nghĩa", "Đạt một phần (35% gợi ý đầu đạt)"],
        ["Pipeline hai bước chạy trên đầu vào mới", "Có; RQ3 xác nhận sửa lỗi trước tốt hơn", "Đạt"],
-       ["So sánh mốc, chỉ số phù hợp", "Mốc chép đầu vào, mô hình có sẵn, F0.5, sửa quá tay, iBLEU", "Đạt"],
+       ["So sánh mốc, chỉ số phù hợp", "Mốc “không sửa”, mô hình có sẵn, F0.5, sửa quá tay, iBLEU", "Đạt"],
        ["Phân tích 10–20 lỗi tiêu biểu", "20 lỗi có phân loại", "Đạt"],
        ["Demo", "Gợi ý khi gõ, hai chế độ, sửa và diễn đạt khi gửi", "Đạt, vượt kế hoạch"],
        ["Tốc độ gợi ý khi gõ", "Từ điển < 0,5 ms; ViT5 p95 ≤ 121 ms", "Đạt"]],
       [3.2, 4, 2])
     P("**Trả lời các câu hỏi nghiên cứu.** *RQ1:* mô hình ViT5 tinh chỉnh giảm khoảng 4/5 số từ sai trên tin nhắn thật so với "
-      "mốc, vượt xa mô hình có sẵn; dữ liệu lỗi nhân tạo cùng huấn luyện hai giai đoạn giúp sửa lỗi gõ nhanh mà không làm tệ "
+      "mốc “không sửa”, vượt xa mô hình có sẵn; dữ liệu lỗi nhân tạo cùng huấn luyện hai giai đoạn giúp sửa lỗi gõ nhanh mà không làm tệ "
       "tin nhắn thật. *RQ2:* mô hình diễn đạt lại chỉ đạt 35% gợi ý đầu theo người chấm, và chỉ số tự động (embedding, NLI) "
       "đánh giá quá cao khoảng 2,5 lần, nên không thể kết luận về diễn đạt lại chỉ bằng chỉ số tự động. *RQ3:* sửa lỗi trước "
       "tốt hơn hẳn ở mọi kiểu lỗi; với câu không dấu hoặc gõ nhanh, diễn đạt thẳng gần như không cho gợi ý dùng được (1–2%).")
@@ -898,7 +953,7 @@ def chapter5():
       "150 ms.")
     P("**Đóng góp chính:** (1) quy trình dữ liệu chống rò rỉ, phát hiện VEC chứa 83% ViLexNorm và ViSP là các cụm câu chứ không "
       "phải cặp độc lập; (2) cách kết hợp lỗi nhân tạo với huấn luyện hai giai đoạn để cải thiện lỗi gõ mà không làm tệ dữ "
-      "liệu thật; (3) bằng chứng định lượng rằng BLEU thưởng việc chép câu gốc và chỉ số embedding/NLI đánh giá quá cao diễn "
+      "liệu thật; (3) bằng chứng định lượng rằng BLEU cho điểm cao cả khi chỉ giữ nguyên câu gốc và chỉ số embedding/NLI đánh giá quá cao diễn "
       "đạt lại khoảng 2,5 lần so với người chấm; (4) cơ chế gợi ý khi gõ “từ điển đề xuất, mô hình chọn, người dùng quyết "
       "định” cho tiếng Việt.")
     P("**Hạn chế:** câu diễn đạt lại còn hay lạc ý vì không có dữ liệu diễn đạt lại theo văn phong tin nhắn; viết tắt một chữ "

@@ -144,18 +144,21 @@ def table(header: list[str], rows: list[list[str]], widths: list[float], align: 
                      for s in ("top", "left", "bottom", "right", "insideH", "insideV"))
     grid = "".join(f'<w:gridCol w:w="{c}"/>' for c in cols)
 
-    def cell(text, w, head, jc):
+    def cell(text, w, head, jc, keep=True):
         jc = "both" if jc == "left" else jc    # người dùng yêu cầu mọi nội dung căn đều
         shade = '<w:shd w:val="clear" w:color="auto" w:fill="E7E6E6"/>' if head else ""
-        paras = "".join(f'<w:p><w:pPr><w:spacing w:before="20" w:after="20" w:line="276" w:lineRule="auto"/>'
+        # keepNext ở mọi dòng trừ dòng cuối: bảng ngắn không bị tách sang hai trang
+        paras = "".join(f'<w:p><w:pPr>{"<w:keepNext/>" if keep else ""}'
+                        f'<w:spacing w:before="20" w:after="20" w:line="276" w:lineRule="auto"/>'
                         f'<w:jc w:val="{"center" if head else jc}"/></w:pPr>{rich(line, sz=TABLE_SZ, b=head)}</w:p>'
                         for line in str(text).split("\n"))
         return f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{shade}<w:vAlign w:val="center"/></w:tcPr>{paras}</w:tc>'
 
     head = ('<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>'
             + "".join(cell(h, c, True, "center") for h, c in zip(header, cols)) + "</w:tr>")
-    body = "".join("<w:tr><w:trPr><w:cantSplit/></w:trPr>" + "".join(cell(v, c, False, a) for v, c, a in zip(r, cols, align))
-                   + "</w:tr>" for r in rows)
+    body = "".join("<w:tr><w:trPr><w:cantSplit/></w:trPr>"
+                   + "".join(cell(v, c, False, a, k < len(rows) - 1) for v, c, a in zip(r, cols, align))
+                   + "</w:tr>" for k, r in enumerate(rows))
     return (f'<w:tbl><w:tblPr><w:tblW w:w="{total}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>{border}</w:tblBorders>'
             f'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/>'
             f'</w:tblCellMar><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" '
@@ -240,8 +243,9 @@ def func(name: str, arg: str) -> str:
     return f"<m:func><m:fName>{mt(name)}</m:fName><m:e>{arg}</m:e></m:func>"
 
 
-def lim_low(base: str, low: str) -> str:
-    return f"<m:func><m:fName><m:limLow><m:e>{mt(base)}</m:e><m:lim>{low}</m:lim></m:limLow></m:fName><m:e></m:e></m:func>"
+def lim_low(base: str, low: str, arg: str) -> str:
+    # arg là biểu thức theo sau argmax/max; để rỗng thì Word hiện ô chấm chấm (chỗ chờ nhập)
+    return f"<m:func><m:fName><m:limLow><m:e>{mt(base)}</m:e><m:lim>{low}</m:lim></m:limLow></m:fName><m:e>{arg}</m:e></m:func>"
 
 
 def hat(e: str) -> str:
